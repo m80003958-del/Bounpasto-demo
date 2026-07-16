@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buonpasto Pizzas | من الفرن لباب البيت</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@300;400;500;700;900&family=Poppins:ital,wght@0,700;0,900;1,800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+  :root{
+    --char:#1B1410;
+    --char-2:#241A14;
+    --semolina:#F3E9D2;
+    --semolina-2:#EADFC4;
+    --sugo:#C1392B;
+    --sugo-2:#9E2E22;
+    --basilico:#4F7942;
+    --formaggio:#E8A93B;
+    --crosta:#8B5E34;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{font-family:'Tajawal',sans-serif; background:var(--semolina); color:var(--char); overflow-x:hidden;}
+  .f-display{font-family:'Lalezar',sans-serif; letter-spacing:.5px;}
+  .f-logo{font-family:'Poppins',sans-serif;}
+
+  .grain{position:absolute; inset:0; pointer-events:none; opacity:.06; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+
+  .ember{position:absolute; border-radius:50%; background:var(--formaggio); filter:blur(1px); opacity:0;}
+
+  /* torn ticket edge */
+  .ticket{position:relative; background:var(--char); border-radius:6px 6px 0 0;}
+  .ticket::after{
+    content:""; position:absolute; left:0; right:0; bottom:-13px; height:14px;
+    background-image:
+      linear-gradient(135deg, var(--semolina) 50%, transparent 50%),
+      linear-gradient(45deg, var(--semolina) 50%, transparent 50%);
+    background-size:16px 16px; background-position: bottom left, bottom right; background-repeat:repeat-x;
+  }
+  .stub-hole{width:10px; height:10px; border-radius:50%; background:var(--semolina);}
+
+  .price-stamp{
+    border:2.5px dashed var(--formaggio); color:var(--formaggio); transform:rotate(-6deg);
+  }
+
+  .btn-wa{
+    background:var(--basilico); color:var(--semolina);
+    box-shadow:0 6px 0 0 #3a5c32;
+  }
+  .btn-wa:active{ box-shadow:0 2px 0 0 #3a5c32; transform:translateY(4px); }
+
+  .btn-wa-light{
+    background:var(--semolina); color:var(--sugo);
+    box-shadow:0 6px 0 0 #cbbf9d;
+  }
+  .btn-wa-light:active{ box-shadow:0 2px 0 0 #cbbf9d; transform:translateY(4px); }
+
+  .divider-zig{
+    height:18px;
+    background-image:
+      linear-gradient(135deg, transparent 50%, var(--char) 50%),
+      linear-gradient(45deg, var(--char) 50%, transparent 50%);
+    background-size:18px 18px; background-repeat:repeat-x; background-position:top;
+  }
+
+  ::selection{ background:var(--formaggio); color:var(--char); }
+
+  .fade-up{ opacity:0; transform:translateY(28px); }
+
+  @media (max-width:640px){ .f-display{ letter-spacing:0; } }
+
+  /* ---- 3D hero pizza ---- */
+  .pizza-stage{ perspective:1100px; z-index:1; }
+  .pizza-tilt{ transform-style:preserve-3d; will-change:transform; }
+  .pizza-spin{ transform-style:preserve-3d; }
+  .topping-chip{ position:absolute; filter:drop-shadow(0 10px 10px rgba(0,0,0,.35)); }
+  .steam-path{ stroke:var(--semolina); opacity:.4; fill:none; }
+  .hero-glow{ position:absolute; width:460px; height:460px; border-radius:50%;
+    background:radial-gradient(circle, rgba(232,169,63,.16), transparent 70%);
+    filter:blur(6px); pointer-events:none; z-index:0; }
+
+  /* ---- 3D menu cards ---- */
+  .menu-card{ perspective:800px; }
+  .menu-card .ticket{ position:relative; will-change:transform; }
+  .menu-card .ticket::before{
+    content:""; position:absolute; inset:0; border-radius:inherit;
+    background:radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.16), transparent 55%);
+    opacity:0; transition:opacity .3s; pointer-events:none;
+  }
+  .menu-card:hover .ticket::before{ opacity:1; }
+</style>
+</head>
+<body class="antialiased">
+
+<!-- ICON DEFS -->
+<svg width="0" height="0" class="absolute">
+  <defs>
+    <symbol id="ic-flame" viewBox="0 0 24 24"><path d="M12 2c1 3-3 4-3 8a3 3 0 006 0c1 1 2 2.5 2 4.5A5.5 5.5 0 0111.5 20 6 6 0 016 14c0-4 3-5 3-8 1 1 2 2 2 3 0-3-1-5 1-7z" fill="currentColor"/></symbol>
+    <symbol id="ic-dough" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="1.2" fill="currentColor"/><circle cx="14" cy="9" r="1" fill="currentColor"/><circle cx="15" cy="14" r="1.3" fill="currentColor"/><circle cx="10" cy="15" r="1" fill="currentColor"/></symbol>
+    <symbol id="ic-bike" viewBox="0 0 24 24"><circle cx="5.5" cy="17.5" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18.5" cy="17.5" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 17.5L10 8h5l3.5 9.5M10 8L8 12h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="ic-chat" viewBox="0 0 24 24"><path d="M12 3C6.5 3 2 6.8 2 11.5c0 2.4 1.2 4.6 3.1 6.2L4 21l4-1.5c1.2.4 2.6.6 4 .6 5.5 0 10-3.8 10-8.6S17.5 3 12 3z" fill="currentColor"/></symbol>
+    <symbol id="ic-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="ic-pin" viewBox="0 0 24 24"><path d="M12 22s7-7.4 7-12.5A7 7 0 105 9.5C5 14.6 12 22 12 22z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="9.5" r="2.4" fill="currentColor"/></symbol>
+    <symbol id="pizza-hero" viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="92" fill="#E8A93B"/>
+      <circle cx="100" cy="100" r="92" fill="none" stroke="#8B5E34" stroke-width="10"/>
+      <circle cx="100" cy="100" r="76" fill="#C1392B"/>
+      <circle cx="100" cy="100" r="66" fill="#E8A93B" opacity=".9"/>
+      <g fill="#9E2E22">
+        <circle cx="70" cy="70" r="9"/><circle cx="120" cy="60" r="9"/><circle cx="140" cy="105" r="9"/>
+        <circle cx="110" cy="135" r="9"/><circle cx="65" cy="120" r="9"/><circle cx="100" cy="98" r="9"/>
+      </g>
+      <g fill="#4F7942">
+        <ellipse cx="88" cy="85" rx="7" ry="4" transform="rotate(20 88 85)"/>
+        <ellipse cx="130" cy="130" rx="7" ry="4" transform="rotate(-30 130 130)"/>
+        <ellipse cx="75" cy="140" rx="7" ry="4" transform="rotate(60 75 140)"/>
+        <ellipse cx="150" cy="80" rx="7" ry="4" transform="rotate(10 150 80)"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- NAV -->
+<header id="nav" class="fixed top-0 inset-x-0 z-50 transition-colors duration-300">
+  <div class="max-w-6xl mx-auto px-5 flex items-center justify-between h-16">
+    <div class="f-logo font-black text-xl md:text-2xl tracking-tight" style="color:var(--semolina)">
+      Buon<span style="color:var(--formaggio)">pasto</span>
+    </div>
+    <a href="https://wa.me/201030530476?text=عايز%20أطلب%20بيتزا" target="_blank"
+       class="btn-wa flex items-center gap-2 px-4 py-2 rounded-full text-sm md:text-base font-bold">
+      <svg width="18" height="18"><use href="#ic-chat"/></svg>
+      اطلب واتساب
+    </a>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="relative min-h-[100svh] flex items-center pt-16" style="background:radial-gradient(ellipse at 30% 20%, #2a1e15 0%, var(--char) 60%);">
+  <div class="grain"></div>
+  <div id="embers" class="absolute inset-0"></div>
+
+  <div class="max-w-6xl mx-auto px-5 py-16 grid md:grid-cols-2 gap-10 items-center relative z-10">
+    <div>
+      <p id="eyebrow" class="fade-up inline-flex items-center gap-2 text-xs md:text-sm font-bold px-3 py-1 rounded-full mb-5" style="background:rgba(232,169,63,.12); color:var(--formaggio); border:1px solid rgba(232,169,63,.35)">
+        <svg width="14" height="14"><use href="#ic-flame"/></svg>
+        مطبخ توصيل فقط — من غير فرع تزوروه
+      </p>
+      <h1 id="headline" class="fade-up f-display text-5xl sm:text-6xl md:text-7xl leading-[1.05]" style="color:var(--semolina)">
+        من الفرن<br><span style="color:var(--sugo)">لباب البيت</span>
+      </h1>
+      <p id="sub" class="fade-up mt-6 text-lg md:text-xl leading-relaxed max-w-md" style="color:var(--semolina-2)">
+        عجينة بتتعجن كل يوم، فرن حطب حقيقي، وطلبك بيوصلك ساخن في دقايق. اطلب من واتساب وسيبنا الباقي علينا.
+      </p>
+      <div id="cta" class="fade-up mt-9 flex flex-wrap items-center gap-4">
+        <a href="https://wa.me/201030530476?text=عايز%20أطلب%20بيتزا" target="_blank"
+           class="btn-wa flex items-center gap-3 px-7 py-4 rounded-full text-lg font-bold">
+          <svg width="22" height="22"><use href="#ic-chat"/></svg>
+          اطلب دلوقتي
+        </a>
+        <a href="#menu" class="text-sm md:text-base font-bold border-b-2 pb-1" style="color:var(--semolina); border-color:var(--formaggio)">
+          شوف المنيو ↓
+        </a>
+      </div>
+    </div>
+
+    <div class="relative flex justify-center md:justify-end">
+      <div id="pizza-wrap" class="relative w-64 h-64 sm:w-80 sm:h-80">
+        <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-2xl"><use href="#pizza-hero"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="absolute bottom-0 inset-x-0 divider-zig" style="transform:scaleY(-1)"></div>
+</section>
+
+<!-- QUICK FACTS -->
+<section class="relative" style="background:var(--char)">
+  <div class="max-w-6xl mx-auto px-5 py-10 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+    <div class="fact fade-up">
+      <svg width="30" height="30" class="mx-auto mb-3" style="color:var(--formaggio)"><use href="#ic-flame"/></svg>
+      <p class="font-bold" style="color:var(--semolina)">فرن حطب حقيقي</p>
+    </div>
+    <div class="fact fade-up">
+      <svg width="30" height="30" class="mx-auto mb-3" style="color:var(--formaggio)"><use href="#ic-dough"/></svg>
+      <p class="font-bold" style="color:var(--semolina)">عجينة طازة يوميًا</p>
+    </div>
+    <div class="fact fade-up">
+      <svg width="30" height="30" class="mx-auto mb-3" style="color:var(--formaggio)"><use href="#ic-bike"/></svg>
+      <p class="font-bold" style="color:var(--semolina)">توصيل سريع</p>
+    </div>
+    <div class="fact fade-up">
+      <svg width="30" height="30" class="mx-auto mb-3" style="color:var(--formaggio)"><use href="#ic-chat"/></svg>
+      <p class="font-bold" style="color:var(--semolina)">طلب بضغطة واتساب</p>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section id="menu" class="relative py-24" style="background:var(--semolina)">
+  <div class="max-w-6xl mx-auto px-5">
+    <div class="text-center mb-14 fade-up">
+      <p class="text-sm font-bold mb-2" style="color:var(--sugo)">المنيو</p>
+      <h2 class="f-display text-4xl md:text-5xl">اختار البيتزا بتاعتك</h2>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-14">
+
+      <!-- card template x6 -->
+      <div class="menu-card fade-up">
+        <div class="ticket p-6 pb-8">
+          <div class="flex items-start justify-between mb-3">
+            <h3 class="f-display text-2xl" style="color:var(--semolina)">مارجريتا</h3>
+            <span class="price-stamp text-sm font-bold px-2 py-1 rounded">120 ج.م</span>
+          </div>
+          <p class="text-sm leading-relaxed" style="color:var(--semolina-2)">صلصة طماطم طازة، موتزاريلا إيطالي، ريحان بلدي</p>
+        </div>
+      </div>
+
+      <div class="menu-card fade-up">
+        <div class="ticket p-6 pb-8">
+          <div class="flex items-start justify-between mb-3">
+            <h3 class="f-display text-2xl" style="color:var(--semolina)">فيجيتابل</h3>
+            <span class="price-stamp text-sm font-bold px-2 py-1 rounded">140 ج.م</span>
+          </div>
+          <p class="text-sm leading-relaxed" style="color:var(--semolina-2)">خضار مشكل طازة فوق طبقة موتزاريلا سخنة</p>
+        </div>
+      </div>
+
+      <div class="menu-card fade-up">
+        <div class="ticket p-6 pb-8">
+          <div class="flex items-start justify-between mb-3">
+            <h3 class="f-display text-2xl" style="color:var(--semolina)">رانش</h3>
+            <span class="price-stamp text-sm font-bold px-2 py-1 rounded">150 ج.م</span>
+          </div>
+          <p class="text-sm leading-relaxed" style="color:var(--semolina-2)">صوص رانش كريمي، قطع فراخ، جبنة موتزاريلا</p>
+        </div>
+      </div>
+
+      <div class="menu-card fade-up">
+        <div class="ticket p-6 pb-8">
+          <div class="flex items-start justify-between mb-3">
+            <h3 class="f-display text-2xl" style="color:var(--semolina)">سوبر رانش</h3>
+            <span class="price-stamp text-sm font-bold px-2 py-1 rounded">170 ج.م</span>
+          </div>
+          <p class="text-sm leading-relaxed" style="color:var(--semolina-2)">رانش وفراخ ومشروم وجبنة إضافية</p>
+        </div>
+      </div>
+
+      <div class="menu-card fade-up">
+        <div class="ticket p-6 pb-8">
+          <div class="flex items-start justify-between mb-3">
+            <h3 class="f-display text-2xl" style="color:var(--semolina)">جمبري</h3>
+            <span class="price-stamp text-sm font-bold px-2 py-1 rounded">190 ج.م</span>
+          </div>
+          <p class="text-sm leading-relaxed" style="color:var(--semolina-2)">جمبري طازة، ثوم، موتزاريلا إيطالي</p>
+        </div>
+      </div>
+
+      <div class="menu-card fade-up">
+        <div class="ticket p-6 pb-8">
+          <div class="flex items-start justify-between mb-3">
+            <h3 class="f-display text-2xl" style="color:var(--semolina)">بيبروني</h3>
+            <span class="price-stamp text-sm font-bold px-2 py-1 rounded">150 ج.م</span>
+          </div>
+          <p class="text-sm leading-relaxed" style="color:var(--semolina-2)">بيبروني إيطالي، طبقة موتزاريلا مضاعفة</p>
+        </div>
+      </div>
+
+    </div>
+
+    <p class="text-center text-xs mt-10 opacity-60">* الأسعار والمنيو تقديرية في النسخة التجريبية دي، هنعدلها بالمنيو الحقيقي بتاعكم</p>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="relative py-20" style="background:var(--char)">
+  <div class="grain"></div>
+  <div class="max-w-5xl mx-auto px-5 relative z-10">
+    <div class="text-center mb-14 fade-up">
+      <p class="text-sm font-bold mb-2" style="color:var(--formaggio)">آراء الزباين</p>
+      <h2 class="f-display text-4xl md:text-5xl" style="color:var(--semolina)">بيتكلموا عننا كده</h2>
+    </div>
+    <div class="grid md:grid-cols-3 gap-6">
+      <div class="fade-up p-6 rounded-xl" style="background:var(--char-2); border:1px solid rgba(243,233,210,.08)">
+        <p class="leading-relaxed" style="color:var(--semolina-2)">التوصيل سريع والبيتزا بتوصل لسه سخنة، حسيت إني بطلب من مطعم مش من كيتشن.</p>
+      </div>
+      <div class="fade-up p-6 rounded-xl" style="background:var(--char-2); border:1px solid rgba(243,233,210,.08)">
+        <p class="leading-relaxed" style="color:var(--semolina-2)">طعم حقيقي وعجينة رقيقة زي المطاعم الكبيرة، بس بسعر أحسن بكتير.</p>
+      </div>
+      <div class="fade-up p-6 rounded-xl" style="background:var(--char-2); border:1px solid rgba(243,233,210,.08)">
+        <p class="leading-relaxed" style="color:var(--semolina-2)">بيتزا الجمبري كانت مفاجأة حلوة، جودة عالية مش متوقعاها من كيتشن توصيل.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BANNER -->
+<section class="relative py-20" style="background:var(--sugo)">
+  <div class="max-w-3xl mx-auto px-5 text-center">
+    <h2 class="fade-up f-display text-4xl md:text-6xl mb-5" style="color:var(--semolina)">جعان دلوقتي؟</h2>
+    <p class="fade-up text-lg mb-9" style="color:rgba(243,233,210,.9)">بيتزا سخنة في دقايق من غير ما تتحرك من مكانك</p>
+    <a href="https://wa.me/201030530476?text=عايز%20أطلب%20بيتزا" target="_blank"
+       class="fade-up btn-wa-light inline-flex items-center gap-3 px-8 py-4 rounded-full text-lg font-bold">
+      <svg width="22" height="22"><use href="#ic-chat"/></svg>
+      اطلب على واتساب
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="relative pt-16 pb-8" style="background:var(--char)">
+  <div class="max-w-6xl mx-auto px-5">
+    <div class="grid sm:grid-cols-3 gap-10 mb-12">
+      <div>
+        <div class="f-logo font-black text-2xl mb-3" style="color:var(--semolina)">Buon<span style="color:var(--formaggio)">pasto</span></div>
+        <p class="text-sm leading-relaxed" style="color:var(--semolina-2)">بيتزا إيطالي طازة، مطبخ توصيل بس، من غير فروع. كل حاجة بتتعمل وتوصلك في دقايق.</p>
+      </div>
+      <div>
+        <p class="font-bold mb-3" style="color:var(--formaggio)">مواعيد الشغل</p>
+        <p class="text-sm flex items-center gap-2 mb-1" style="color:var(--semolina-2)"><svg width="16" height="16"><use href="#ic-clock"/></svg> السبت–الخميس: 1 ظ – 1 ص</p>
+        <p class="text-sm flex items-center gap-2" style="color:var(--semolina-2)"><svg width="16" height="16"><use href="#ic-clock"/></svg> الجمعة: 2 ظ – 1 ص</p>
+      </div>
+      <div>
+        <p class="font-bold mb-3" style="color:var(--formaggio)">تواصل معنا</p>
+        <p class="text-sm flex items-center gap-2 mb-1" style="color:var(--semolina-2)"><svg width="16" height="16"><use href="#ic-pin"/></svg> عزبة سعد، سيدي جابر، سموحة، الإسكندرية</p>
+        <a href="https://wa.me/201030530476" class="text-sm flex items-center gap-2 font-bold" style="color:var(--formaggio)"><svg width="16" height="16"><use href="#ic-chat"/></svg> 01030530476</a>
+      </div>
+    </div>
+    <div class="pt-6 text-center text-xs" style="border-top:1px solid rgba(243,233,210,.1); color:rgba(243,233,210,.5)">
+      Buonpasto Pizzas — نموذج تجريبي لموقع
+    </div>
+  </div>
+</footer>
+
+<!-- STICKY MOBILE WHATSAPP -->
+<a href="https://wa.me/201030530476?text=عايز%20أطلب%20بيتزا" target="_blank"
+   class="fixed bottom-5 left-5 z-50 md:hidden btn-wa flex items-center justify-center w-14 h-14 rounded-full">
+  <svg width="26" height="26"><use href="#ic-chat"/></svg>
+</a>
+
+<script>
+  gsap.registerPlugin(ScrollTrigger);
+
+  // nav bg on scroll
+  const nav = document.getElementById('nav');
+  ScrollTrigger.create({
+    start: 60, end: 99999,
+    onUpdate: self => {
+      nav.style.background = self.scroll() > 60 ? 'rgba(27,20,16,.92)' : 'transparent';
+      nav.style.backdropFilter = self.scroll() > 60 ? 'blur(8px)' : 'none';
+    }
+  });
+
+  // hero entrance
+  gsap.timeline({defaults:{ease:'power3.out'}})
+    .to('#eyebrow', {opacity:1, y:0, duration:.6})
+    .to('#headline', {opacity:1, y:0, duration:.8}, '-=.35')
+    .to('#sub', {opacity:1, y:0, duration:.7}, '-=.5')
+    .to('#cta', {opacity:1, y:0, duration:.7}, '-=.5')
+    .fromTo('#pizza-wrap', {opacity:0, scale:.7, rotate:-25}, {opacity:1, scale:1, rotate:0, duration:1, ease:'back.out(1.6)'}, '-=1');
+
+  gsap.to('#pizza-wrap', {rotate:8, duration:4, yoyo:true, repeat:-1, ease:'sine.inOut'});
+
+  // embers
+  const emberBox = document.getElementById('embers');
+  for(let i=0;i<22;i++){
+    const e = document.createElement('div');
+    e.className='ember';
+    const size = 2 + Math.random()*4;
+    e.style.width = size+'px'; e.style.height = size+'px';
+    e.style.left = Math.random()*100+'%';
+    e.style.bottom = '-10px';
+    emberBox.appendChild(e);
+    gsap.to(e, {
+      opacity: .5 + Math.random()*.4,
+      y: -(300 + Math.random()*300),
+      x: (Math.random()-.5)*80,
+      duration: 4 + Math.random()*5,
+      delay: Math.random()*5,
+      repeat: -1,
+      ease: 'power1.out'
+    });
+  }
+
+  // generic scroll reveals
+  document.querySelectorAll('.fade-up').forEach((el, i) => {
+    if(['eyebrow','headline','sub','cta'].includes(el.id)) return;
+    gsap.to(el, {
+      opacity:1, y:0, duration:.8, ease:'power3.out',
+      scrollTrigger:{ trigger: el, start:'top 85%' }
+    });
+  });
+
+  gsap.utils.toArray('.menu-card').forEach((el, i) => {
+    gsap.to(el, {
+      opacity:1, y:0, duration:.7, delay:(i%3)*.08, ease:'power3.out',
+      scrollTrigger:{ trigger: el, start:'top 88%' }
+    });
+  });
+
+  // card hover lift
+  document.querySelectorAll('.menu-card .ticket').forEach(card=>{
+    card.addEventListener('mouseenter', ()=> gsap.to(card, {y:-6, duration:.25}));
+    card.addEventListener('mouseleave', ()=> gsap.to(card, {y:0, duration:.25}));
+  });
+</script>
+</body>
+</html>
